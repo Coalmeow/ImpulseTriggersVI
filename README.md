@@ -9,13 +9,13 @@
 
 **中文**
 
-R\* 在 Xbox Series X|S 上发售 GTA VI，却没有适配手柄的脉冲扳机。Xbox 手柄从 2013 年的 Xbox One 开始就有左右独立的扳机马达；一个几十亿美元的项目，连自己平台上现成的硬件能力都不愿意接，Xbox 玩家得到的不是“次世代体验”，而是被区别对待。
+R\* 在 Xbox Series X|S 上发售 GTA VI，却没有适配手柄的脉冲扳机。Xbox 手柄从 2013 年的 Xbox One 开始就有左右独立的扳机马达；一个几十亿美元的项目，连 Xbox 手柄早就支持的硬件能力都不愿意适配，Xbox 玩家得到的不是“次世代体验”，而是被区别对待。
 
 这个 mod 不替换原版震动。它保留游戏本身的握把震动，在此基础上把刹车/ABS、牵引力、漂移、换挡、撞击这些本该有的扳机反馈补回来。
 
 **English**
 
-Rockstar shipped GTA VI on Xbox Series X|S without impulse-trigger support. Xbox controllers have had independent left/right trigger motors since the 2013 Xbox One. A multi-billion-dollar release that ignores hardware its own platform has supported for a decade is not giving Xbox players parity — it is leaving a core part of the controller unused.
+Rockstar shipped GTA VI on Xbox Series X|S without impulse-trigger support. Xbox controllers have had independent left/right trigger motors since the 2013 Xbox One. A multi-billion-dollar release that ignores hardware Xbox controllers have supported for a decade is not giving Xbox players parity — it is leaving a core part of the controller unused.
 
 This mod does not replace the game's vibration. It keeps the original grip rumble and adds the missing brake/ABS, traction, drift, shift and impact feedback on the triggers.
 
@@ -25,6 +25,7 @@ This mod does not replace the game's vibration. It keeps the original grip rumbl
 
 | 中文 | English |
 |---|---|
+| **整体手感：类似 Forza 的脉冲扳机震动——刹车、牵引力、漂移、换挡、撞击分别驱动左右扳机** | **Overall feel: Forza-style impulse-trigger haptics — independent brake, traction, drift, shift and impact feedback on the triggers** |
 | 左扳机：轻刹底震 + 15Hz 帧率无关 ABS 点刹 | Left trigger: light brake rumble + 15 Hz frame-rate-independent ABS pulsing |
 | 右扳机：起步牵引力、漂移滑移角、升挡脉冲、引擎损伤抖动 | Right trigger: launch traction loss, drift slip angle, upshift pulses, engine damage |
 | 撞击/落地：双扳机短脉冲 | Impacts/landings: short pulses on both triggers |
@@ -48,7 +49,7 @@ This mod does not replace the game's vibration. It keeps the original grip rumbl
 - Xbox One 手柄 + 官方 Xbox 无线适配器（无线）/ Xbox One controller + official Xbox Wireless Adapter (wireless)
 - Xbox Series X 手柄 + USB-C（有线）/ Xbox Series X controller + USB-C (wired)
 - larp / DelusionFix v1.7.2-r3，游戏构建 **1.0.2.1**
-- 与 Protagonist Swap Mod、WorldSmith 同时加载 / loaded together with Protagonist Swap Mod and WorldSmith
+- 与 Protagonist Swap Mod、WorldSmith 同时加载，未出现崩溃或异常，所有功能可正常使用 / loaded together with Protagonist Swap Mod and WorldSmith with no crashes or abnormalities; all features work normally
 
 > 蓝牙模式通常不会把脉冲扳机暴露给 Windows；想要扳机震动，请用 USB 或官方无线适配器。  
 > Bluetooth usually does not expose impulse triggers to Windows. Use USB or the official wireless adapter.
@@ -205,8 +206,8 @@ build_mod.bat
 
 ## 已知限制 / Known limitations
 
-- 仅支持 **1.0.2.1**；其他构建上 native invoker 找不到镜像，mod 会保持被动。  
-  Supports **1.0.2.1** only. On other builds the native invoker cannot find the image and the mod stays passive.
+- 仅支持 **1.0.2.1**。mod 通过 PE 时间戳和 native handler 表签名识别这个构建；换版本后地址/签名会变，扫描找不到匹配镜像，mod 会自动保持被动（不 Hook、不写震动，原版震动正常），不会导致崩溃。支持新版本需要更新 native invoker 并重新测试。  
+  Supports **1.0.2.1** only. The mod identifies this build by its PE timestamp and native-handler table signatures. On another build those addresses/signatures change, the scanner cannot find the supported image, and the mod stays passive (no hooks, no rumble writes; native rumble remains untouched). It does not crash. Supporting a new build requires updating the native invoker and re-testing.
 - 目前没有游戏内 HUD；调试看 `ImpulseTriggersVI.log`。  
   No in-game HUD yet; use `ImpulseTriggersVI.log`.
 - 配置暂不支持热重载。  
