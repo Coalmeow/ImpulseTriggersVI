@@ -1,0 +1,31 @@
+# Build outputs
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.log
+
+# Local development diagnostics (kept out of the public repo)
+/tools/
+build.bat
+build_gameinput.bat
+build_hid.bat
+build_hidsetup.bat
+build_motormap.bat
+build_probe.bat
+build_wgi.bat
+
+# Local diagnostics
+backup/
+sdl-src/
+xone-src/
+svc-status.txt
+
+# IDE
+.vs/
+
+# Release artifacts
+/release/

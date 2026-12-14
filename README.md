@@ -1,0 +1,222 @@
+# ImpulseTriggersVI
+
+**Xbox impulse-trigger haptics for GTA VI on larp / DelusionFix**  
+**给 GTA VI（larp / DelusionFix）补上 Xbox 脉冲扳机震动**
+
+---
+
+## 为什么做这个 / Why this exists
+
+**中文**
+
+R\* 在 Xbox Series X|S 上发售 GTA VI，却没有适配手柄的脉冲扳机。Xbox 手柄从 2013 年的 Xbox One 开始就有左右独立的扳机马达；一个几十亿美元的项目，连自己平台上现成的硬件能力都不愿意接，Xbox 玩家得到的不是“次世代体验”，而是被区别对待。
+
+这个 mod 不替换原版震动。它保留游戏本身的握把震动，在此基础上把刹车/ABS、牵引力、漂移、换挡、撞击这些本该有的扳机反馈补回来。
+
+**English**
+
+Rockstar shipped GTA VI on Xbox Series X|S without impulse-trigger support. Xbox controllers have had independent left/right trigger motors since the 2013 Xbox One. A multi-billion-dollar release that ignores hardware its own platform has supported for a decade is not giving Xbox players parity — it is leaving a core part of the controller unused.
+
+This mod does not replace the game's vibration. It keeps the original grip rumble and adds the missing brake/ABS, traction, drift, shift and impact feedback on the triggers.
+
+---
+
+## 功能 / Features
+
+| 中文 | English |
+|---|---|
+| 左扳机：轻刹底震 + 15Hz 帧率无关 ABS 点刹 | Left trigger: light brake rumble + 15 Hz frame-rate-independent ABS pulsing |
+| 右扳机：起步牵引力、漂移滑移角、升挡脉冲、引擎损伤抖动 | Right trigger: launch traction loss, drift slip angle, upshift pulses, engine damage |
+| 撞击/落地：双扳机短脉冲 | Impacts/landings: short pulses on both triggers |
+| 原版握把震动：捕获 larp 的 `SDL_RumbleGamepad`，与扳机一起通过 GameInput 输出 | Original grip rumble: hook larp's `SDL_RumbleGamepad`, merge it with triggers through GameInput |
+| 安全回退：native / GameInput / SDL 任一未就绪时保持被动，不吞原版震动 | Safe fallback: stays passive unless native, GameInput and SDL are all ready |
+| 退出/卸载时写入全零，避免手柄常震 | Writes all-zero rumble on exit/unload |
+| 不包含任何游戏文件，纯 mod | No game files; mod only |
+
+---
+
+## 支持的手柄 / Supported controllers
+
+| 手柄 / Controller | USB | 官方无线适配器 / Official Wireless Adapter | 蓝牙 / Bluetooth |
+|---|---|---|---|
+| Xbox One（带扳机马达 / with impulse triggers） | ✅ | ✅ 已测试 / tested | ⚠️ 可能不暴露扳机马达 / may not expose triggers |
+| Xbox Series X\|S | ✅ 已测试 / tested | ✅ 同一 GIP 路径 / same GIP path | ⚠️ 可能不暴露扳机马达 / may not expose triggers |
+| Xbox 360 | ❌ 没有扳机马达 / no trigger motors | ❌ | ❌ |
+
+测试环境 / Tested with:
+
+- Xbox One 手柄 + 官方 Xbox 无线适配器（无线）/ Xbox One controller + official Xbox Wireless Adapter (wireless)
+- Xbox Series X 手柄 + USB-C（有线）/ Xbox Series X controller + USB-C (wired)
+- larp / DelusionFix v1.7.2-r3，游戏构建 **1.0.2.1**
+- 与 Protagonist Swap Mod、WorldSmith 同时加载 / loaded together with Protagonist Swap Mod and WorldSmith
+
+> 蓝牙模式通常不会把脉冲扳机暴露给 Windows；想要扳机震动，请用 USB 或官方无线适配器。  
+> Bluetooth usually does not expose impulse triggers to Windows. Use USB or the official wireless adapter.
+
+---
+
+## 安装 / Installation
+
+1. 把 `ImpulseTriggersVI.dll` 放进 larp 包的 `mods\` 目录。  
+   Copy `ImpulseTriggersVI.dll` into the larp package's `mods\` folder.
+2. 启动游戏。首次启动会自动生成 `ImpulseTriggersVI.ini`。  
+   Launch the game. `ImpulseTriggersVI.ini` is created on first run.
+3. 确保 `GameInputSvc` 服务正在运行。  
+   Make sure the `GameInputSvc` Windows service is running.
+4. 建议使用 USB 直连或官方 Xbox 无线适配器。  
+   Prefer USB or the official Xbox Wireless Adapter.
+
+日志 / Log: `mods\ImpulseTriggersVI.log`
+
+只有以下三项都就绪，mod 才会接管震动；否则保持被动，不吞原版震动：  
+The mod only takes over when all three are ready; otherwise it stays passive and leaves native rumble untouched:
+
+- native handler 解析 + `UpdateAll` Hook 成功  
+  native handlers resolved and `UpdateAll` hooked
+- `GameInput: gamepad acquired`  
+  GameInput acquired a gamepad
+- `SDL: hooked SDL3 SDL_RumbleGamepad`  
+  larp's `SDL_RumbleGamepad` hooked
+
+---
+
+## 配置 / Configuration
+
+`ImpulseTriggersVI.ini`，修改后需要重开游戏（当前版本未做热重载）。  
+Edit `ImpulseTriggersVI.ini` and restart the game (hot reload is not implemented yet).
+
+```ini
+[general]
+enabled=1
+test_mode=0
+master_gain=1.0
+
+[left_trigger]
+brake_gain=0.14
+abs_freq_hz=15
+abs_min_brake=0.55
+abs_gain=0.25
+abs_min_decel=3.0
+abs_min_slip_deg=6.0
+
+[right_trigger]
+launch_min_throttle=0.75
+launch_gain=0.45
+launch_min_speed=1.0
+launch_max_speed=22.0
+drift_min_angle=8.0
+drift_gain=0.55
+drift_min_speed=4.0
+shift_gain=0.28
+
+[shared]
+damage_gain=0.22
+impact_gain=0.60
+landing_gain=0.55
+motor_floor=0.08
+max_trigger=1.0
+
+[output]
+output_hz=80
+log_hz=1
+```
+
+### 诊断模式 / Diagnostic mode
+
+设 `test_mode=1`，每 12 秒循环：  
+Set `test_mode=1` for a 12-second cycle:
+
+| 时间 / Time | 输出 / Output |
+|---|---|
+| 0–2s | 左扳机 100% / left trigger 100% |
+| 2–4s | 右扳机 100% / right trigger 100% |
+| 4–6s | 双扳机 100% / both triggers 100% |
+| 6–8s | 左右握把 50% / both grips 50% |
+| 8–10s | 四个马达全 100% / all four motors 100% |
+| 10–12s | 静默 / silence |
+
+---
+
+## 工作原理 / How it works
+
+```
+UpdateAll hook (native invoker)
+  -> PLAYER_PED_ID / GET_VEHICLE_PED_IS_IN
+  -> GET_ENTITY_SPEED / GET_ENTITY_SPEED_VECTOR
+  -> IS_ENTITY_IN_AIR / GET_VEHICLE_ENGINE_HEALTH
+  -> XInput LT/RT raw trigger values
+  -> haptics engine -> LT/RT motor values
+
+SDL_RumbleGamepad hook
+  -> capture larp's original grip rumble (low/high)
+  -> suppress the original XInput write
+
+output thread @80Hz
+  -> Windows.GameInput SetRumbleState(low, high, LT, RT)
+```
+
+- Native 调用在游戏脚本线程（`UpdateAll` Hook）上执行。  
+  Native calls run on the game's script thread (`UpdateAll` hook).
+- GameInput 不可用时，`SDL_RumbleGamepad` Hook 会把调用放回原函数，原版震动不受影响。  
+  If GameInput is unavailable, the `SDL_RumbleGamepad` hook calls the original function; native rumble is unaffected.
+- 车辆油门/刹车读取的是**手柄物理 LT/RT**；纯键盘驾驶暂时不会触发扳机震动。  
+  Vehicle throttle/brake reads the physical controller LT/RT; keyboard-only driving does not trigger haptics yet.
+
+---
+
+## 构建 / Build
+
+需要 Visual Studio 2022（MSVC x64）和 Windows 10/11 SDK（含 `GameInput.h` / `gameinput.lib`）。  
+Requires Visual Studio 2022 (MSVC x64) and the Windows 10/11 SDK with `GameInput.h` / `gameinput.lib`.
+
+```bat
+build_mod.bat
+```
+
+产物 / Output: `ImpulseTriggersVI.dll`
+
+第三方依赖 / Third-party:
+
+- MinHook（BSD-2-Clause），已放在 `third_party/minhook/`  
+  MinHook (BSD-2-Clause), bundled in `third_party/minhook/`
+- native invoker 改编自 gta6master（MIT），见 `THIRD_PARTY_NOTICES.md`  
+  native invoker adapted from gta6master (MIT), see `THIRD_PARTY_NOTICES.md`
+
+---
+
+## 排查 / Troubleshooting
+
+- 日志里没有 `GameInput: gamepad acquired`：  
+  No `GameInput: gamepad acquired` in the log:
+  - 确认手柄在 XInput 里可见，优先 USB 或官方无线适配器  
+    Make sure the pad is visible to XInput; prefer USB or the official adapter
+  - 管理员启动 `GameInputSvc`  
+    Start `GameInputSvc` as administrator
+  - 关闭 Steam Input、DS4Windows、reWASD 等会抢占/虚拟化手柄的软件  
+    Close Steam Input, DS4Windows, reWASD, or other tools that virtualize/claim the pad
+- 日志里没有 `SDL: hooked SDL3 SDL_RumbleGamepad`：larp 的 `SDL3.dll` 尚未加载，mod 保持被动。  
+  No `SDL: hooked SDL3 SDL_RumbleGamepad`: larp's `SDL3.dll` is not loaded yet; the mod stays passive.
+- 没有任何扳机震动，但握把正常：检查 `enabled=1`、`test_mode=0`。  
+  No trigger rumble but grips work: check `enabled=1` and `test_mode=0`.
+- 想确认四个马达：临时设 `test_mode=1`。  
+  To verify all four motors: set `test_mode=1` temporarily.
+
+---
+
+## 已知限制 / Known limitations
+
+- 仅支持 **1.0.2.1**；其他构建上 native invoker 找不到镜像，mod 会保持被动。  
+  Supports **1.0.2.1** only. On other builds the native invoker cannot find the image and the mod stays passive.
+- 目前没有游戏内 HUD；调试看 `ImpulseTriggersVI.log`。  
+  No in-game HUD yet; use `ImpulseTriggersVI.log`.
+- 配置暂不支持热重载。  
+  Configuration hot reload is not implemented yet.
+
+---
+
+## License / 许可
+
+GPL-3.0-or-later. See `LICENSE`.
+
+本项目不包含任何游戏文件或资源。  
+This project contains no game files or assets.
